@@ -1,6 +1,6 @@
 # Canary
 
-Canary cameras: stream, motion, monitoring modes, air sensors
+Canary cameras: motion, monitoring modes, air and temperature sensors. The integration talks to the Canary cloud (no local access): it needs an internet connection and your Canary account.
 
 ## Installation
 
@@ -10,11 +10,17 @@ Canary cameras: stream, motion, monitoring modes, air sensors
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab and fill in the email and password of your Canary account (they are only sent to Canary). The **Test the Canary account** button checks them. The refresh interval (60 s by default, 30 s minimum) is how often Canary is read, and the pace at which motion is detected.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Open the **Discovery** tab: each Canary location shows up as a device holding its **monitoring mode** (text), and each Canary device (View, Flex, All-in-One) as a camera holding its **image** (the latest motion thumbnail), a **motion** sensor and, depending on the model, **temperature**, **humidity**, **air quality** and **battery** sensors. No live video stream: Gladys receives snapshots.
+
+## Scenes and dashboards
+
+- Triggers: **Motion detected** (filter by camera), **Monitoring mode changed** (filter by location and mode), **Device offline**.
+- Actions: **Set the monitoring mode** (Home, Away or Night, on a location device) and **Refresh Canary**.
+- Widget **Canary**: mode and connection of each location, a live temperature tile, and Home / Away / Night buttons.
 
 ## Help
 

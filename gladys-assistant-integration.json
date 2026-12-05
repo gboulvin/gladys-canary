@@ -3,177 +3,426 @@
   "type": "device",
   "name": "Canary",
   "description": {
-    "en": "Canary cameras: stream, motion, monitoring modes, air sensors",
-    "fr": "Intégration Canary pour Gladys Assistant.",
-    "de": "Canary-Integration für Gladys Assistant.",
-    "es": "Integración de Canary para Gladys Assistant."
+    "en": "Canary cameras: motion, monitoring modes, air and temperature sensors",
+    "fr": "Caméras Canary : mouvements, modes de surveillance et capteurs d'air",
+    "de": "Canary-Kameras: Bewegung, Überwachungsmodi und Luftsensoren",
+    "es": "Cámaras Canary: movimiento, modos de vigilancia y sensores de aire"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-canary:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-canary/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Canary account",
+        "fr": "Compte Canary",
+        "de": "Canary-Konto",
+        "es": "Cuenta de Canary"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the email and password of your Canary account. They are only sent to Canary.",
+        "fr": "Connectez-vous avec l'e-mail et le mot de passe de votre compte Canary. Ils ne sont envoyés qu'à Canary.",
+        "de": "Melde dich mit E-Mail und Passwort deines Canary-Kontos an. Sie werden nur an Canary gesendet.",
+        "es": "Inicia sesión con el correo y la contraseña de tu cuenta de Canary. Solo se envían a Canary."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://my.canary.is",
+          "label": {
+            "en": "Canary account",
+            "fr": "Compte Canary",
+            "de": "Canary-Konto",
+            "es": "Cuenta de Canary"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Email",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "you@example.com",
+        "fr": "vous@exemple.fr",
+        "de": "du@beispiel.de",
+        "es": "tu@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often Canary is read, in seconds (30 minimum). Motion is detected at this pace.",
+        "fr": "Fréquence de lecture de Canary, en secondes (30 minimum). Les mouvements sont détectés à ce rythme.",
+        "de": "Wie oft Canary gelesen wird, in Sekunden (mindestens 30). Bewegung wird in diesem Takt erkannt.",
+        "es": "Frecuencia de lectura de Canary, en segundos (mínimo 30). El movimiento se detecta a este ritmo."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 60,
+      "min": 30,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Canary account",
+        "fr": "Tester le compte Canary",
+        "de": "Canary-Konto testen",
+        "es": "Probar la cuenta de Canary"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
       "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "label": {
+        "en": "Motion detected",
+        "fr": "Mouvement détecté",
+        "de": "Bewegung erkannt",
+        "es": "Movimiento detectado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Canary camera recorded a new motion entry.",
+        "fr": "Une caméra Canary a enregistré un nouveau mouvement.",
+        "de": "Eine Canary-Kamera hat eine neue Bewegung aufgezeichnet.",
+        "es": "Una cámara Canary ha registrado un nuevo movimiento."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Camera name",
+            "fr": "Nom de la caméra",
+            "de": "Kameraname",
+            "es": "Nombre de la cámara"
+          }
         },
         {
-          "key": "target",
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Location",
+            "fr": "Lieu",
+            "de": "Standort",
+            "es": "Ubicación"
+          }
+        }
+      ]
+    },
+    {
+      "key": "mode_changed",
+      "label": {
+        "en": "Monitoring mode changed",
+        "fr": "Mode de surveillance modifié",
+        "de": "Überwachungsmodus geändert",
+        "es": "Modo de vigilancia cambiado"
+      },
+      "description": {
+        "en": "The monitoring mode of a Canary location changed.",
+        "fr": "Le mode de surveillance d'un lieu Canary a changé.",
+        "de": "Der Überwachungsmodus eines Canary-Standorts hat sich geändert.",
+        "es": "El modo de vigilancia de una ubicación Canary ha cambiado."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Location",
+            "fr": "Lieu",
+            "de": "Standort",
+            "es": "Ubicación"
+          }
+        },
+        {
+          "key": "mode",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "home",
+              "label": {
+                "en": "Home",
+                "fr": "Maison",
+                "de": "Zuhause",
+                "es": "En casa"
+              }
+            },
+            {
+              "value": "away",
+              "label": {
+                "en": "Away",
+                "fr": "Absent",
+                "de": "Abwesend",
+                "es": "Fuera"
+              }
+            },
+            {
+              "value": "night",
+              "label": {
+                "en": "Night",
+                "fr": "Nuit",
+                "de": "Nacht",
+                "es": "Noche"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "mode",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Location",
+            "fr": "Lieu",
+            "de": "Standort",
+            "es": "Ubicación"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_offline",
+      "label": {
+        "en": "Device offline",
+        "fr": "Appareil hors ligne",
+        "de": "Gerät offline",
+        "es": "Dispositivo sin conexión"
+      },
+      "description": {
+        "en": "A Canary device lost its connection.",
+        "fr": "Un appareil Canary a perdu sa connexion.",
+        "de": "Ein Canary-Gerät hat die Verbindung verloren.",
+        "es": "Un dispositivo Canary ha perdido la conexión."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device_name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": {
+            "en": "Location",
+            "fr": "Lieu",
+            "de": "Standort",
+            "es": "Ubicación"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_mode",
+      "label": {
+        "en": "Set the monitoring mode",
+        "fr": "Changer le mode de surveillance",
+        "de": "Überwachungsmodus ändern",
+        "es": "Cambiar el modo de vigilancia"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Switch a Canary location to Home, Away or Night.",
+        "fr": "Passe un lieu Canary en mode Maison, Absent ou Nuit.",
+        "de": "Schaltet einen Canary-Standort auf Zuhause, Abwesend oder Nacht.",
+        "es": "Cambia una ubicación Canary a En casa, Fuera o Noche."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Location",
+            "fr": "Lieu",
+            "de": "Standort",
+            "es": "Ubicación"
+          },
           "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "home",
+              "label": {
+                "en": "Home",
+                "fr": "Maison",
+                "de": "Zuhause",
+                "es": "En casa"
+              }
+            },
+            {
+              "value": "away",
+              "label": {
+                "en": "Away",
+                "fr": "Absent",
+                "de": "Abwesend",
+                "es": "Fuera"
+              }
+            },
+            {
+              "value": "night",
+              "label": {
+                "en": "Night",
+                "fr": "Nuit",
+                "de": "Nacht",
+                "es": "Noche"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode set",
+            "fr": "Mode appliqué",
+            "de": "Gesetzter Modus",
+            "es": "Modo aplicado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_now",
+      "label": {
+        "en": "Refresh Canary",
+        "fr": "Rafraîchir Canary",
+        "de": "Canary aktualisieren",
+        "es": "Actualizar Canary"
+      },
+      "description": {
+        "en": "Read the Canary cloud right now.",
+        "fr": "Lit le cloud Canary tout de suite.",
+        "de": "Liest die Canary-Cloud sofort.",
+        "es": "Lee la nube de Canary ahora mismo."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "devices",
+          "type": "number",
+          "label": {
+            "en": "Devices found",
+            "fr": "Appareils trouvés",
+            "de": "Gefundene Geräte",
+            "es": "Dispositivos encontrados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "canary_status",
+      "label": {
+        "en": "Canary",
+        "fr": "Canary",
+        "de": "Canary",
+        "es": "Canary"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Monitoring mode, device connection and mode shortcuts.",
+        "fr": "Mode de surveillance, connexion des appareils et raccourcis.",
+        "de": "Überwachungsmodus, Gerätestatus und Modus-Schnellwahl.",
+        "es": "Modo de vigilancia, conexión de dispositivos y atajos."
+      },
+      "icon": "shield",
+      "action_timeout_seconds": 20
     }
   ]
 }
