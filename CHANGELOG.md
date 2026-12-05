@@ -13,5 +13,17 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Canary integration, created from the Gladys JavaScript template.
+- Canary cloud account (email, password) and refresh interval in the configuration, with a "Test the Canary account" button.
+- One camera device per Canary device (latest motion thumbnail as image, motion, temperature, humidity, air quality and battery sensors) and one device per location holding its monitoring mode.
+- Scene triggers `motion_detected`, `mode_changed` and `device_offline`; scene actions `set_mode` and `refresh_now`; dashboard widget `canary_status`.
+- Cover image, and descriptions in English, French, German and Spanish.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` was already at its latest version (0.16.1).
+
+### Removed
+
+- The demonstration devices, the Open-Meteo example and their tests of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-canary/commits/main

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2a3c"/>
+      <stop offset="1" stop-color="#14566b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- camera body -->
+  <rect x="270" y="70" width="260" height="210" rx="40" fill="#f4f7f8"/>
+  <rect x="300" y="100" width="200" height="150" rx="26" fill="#102f40"/>
+  <circle cx="400" cy="175" r="52" fill="#1c6f8c"/>
+  <circle cx="400" cy="175" r="30" fill="#0a1d28"/>
+  <circle cx="386" cy="162" r="9" fill="#ffffff" opacity="0.8"/>
+  <circle cx="478" cy="118" r="7" fill="#f2b632"/>
+  <!-- motion waves -->
+  <path d="M215 150 q-30 25 0 50" fill="none" stroke="#f2b632" stroke-width="10" stroke-linecap="round"/>
+  <path d="M185 130 q-52 45 0 90" fill="none" stroke="#f2b632" stroke-width="10" stroke-linecap="round" opacity="0.6"/>
+  <path d="M585 150 q30 25 0 50" fill="none" stroke="#f2b632" stroke-width="10" stroke-linecap="round"/>
+  <path d="M615 130 q52 45 0 90" fill="none" stroke="#f2b632" stroke-width="10" stroke-linecap="round" opacity="0.6"/>
+  <!-- name -->
+  <text x="400" y="400" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="110" font-weight="700" fill="#ffffff">Canary</text>
+  <text x="400" y="455" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#9fd3e2">Gladys Assistant</text>
+</svg>
